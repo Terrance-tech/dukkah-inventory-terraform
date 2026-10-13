@@ -1,7 +1,7 @@
 data "aws_caller_identity" "current" {}
 
 locals {
-    proxy_resource_id = reverse(split(":", aws_db_proxy.main.arn))[0]
+  proxy_resource_id = reverse(split(":", aws_db_proxy.main.arn))[0]
 }
 
 resource "aws_iam_role" "lambda_exec" {

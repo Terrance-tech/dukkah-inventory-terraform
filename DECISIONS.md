@@ -16,3 +16,12 @@ One line per decision. Newest at the bottom.
 ## Open questions
 
 - How are the database tables created? A migration function is the leading option.
+
+## Added in Phase 5
+
+| # | Decision | Why | Revisit when |
+|---|---|---|---|
+| 9 | Cognito: admin-created users, email sign-in, MFA optional while building | Only invited staff can log in | Before real data: MFA required |
+| 10 | WAF on the API deferred | WAF cannot attach to an API Gateway HTTP API; JWT authorizer plus stage throttling instead | When CloudFront fronts the UI and API |
+| 11 | CORS deferred | Not needed until a browser UI exists | When the UI is built |
+| 12 | Practice setting: ALLOW_ADMIN_USER_PASSWORD_AUTH on the app client | Lets an admin fetch tokens from the terminal for testing | Before real use |
