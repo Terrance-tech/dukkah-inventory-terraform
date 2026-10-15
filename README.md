@@ -11,28 +11,28 @@ A signed-in user calls an HTTPS API. The API checks the user's token, throttles 
 ## Architecture
 
 ```mermaid
-flowchart TD
+flowchart LR
     user["User or terminal"]
-    cognito["Cognito user pool<br/>sign-in and tokens"]
-    api["API Gateway HTTP API<br/>JWT check, throttling"]
+    cognito["Cognito<br/>sign-in and tokens"]
+    api["API Gateway<br/>token check, throttling"]
 
     subgraph vpc["VPC, private subnets only"]
-        lambda["Lambda smoke test<br/>with psycopg2 layer"]
+        lambda["Lambda<br/>smoke test + psycopg2 layer"]
         proxy["RDS Proxy<br/>IAM login"]
         rds[("RDS Postgres<br/>Multi-AZ")]
     end
 
     secret["Secrets Manager<br/>KMS-encrypted"]
-    logs["CloudWatch log group"]
+    logs["CloudWatch logs"]
 
     user -->|"sign in"| cognito
     user -->|"call with token"| api
-    api -.->|"checks tokens"| cognito
+    cognito -.->|"token keys"| api
     api --> lambda
     lambda --> proxy
     proxy --> rds
     proxy -.->|"reads"| secret
-    lambda --> logs
+    lambda -.->|"writes"| logs
 ```
 
 ## Build status
