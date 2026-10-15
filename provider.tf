@@ -13,7 +13,7 @@ terraform {
     # Zips files and reports their fingerprint (used for Lambda packages).
     archive = {
       source  = "hashicorp/archive"
-      version = "~> 2.4"
+      version = "~> 2.8"
     }
   }
 
