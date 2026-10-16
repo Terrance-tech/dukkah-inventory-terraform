@@ -25,3 +25,10 @@ One line per decision. Newest at the bottom.
 | 10 | WAF on the API deferred | WAF cannot attach to an API Gateway HTTP API; JWT authorizer plus stage throttling instead | When CloudFront fronts the UI and API |
 | 11 | CORS deferred | Not needed until a browser UI exists | When the UI is built |
 | 12 | Practice setting: ALLOW_ADMIN_USER_PASSWORD_AUTH on the app client | Lets an admin fetch tokens from the terminal for testing | Before real use |
+
+## Added before Phase 7
+
+| # | Decision | Why | Revisit when |
+|---|---|---|---|
+| 13 | Re-architect as a serverless API instead of lifting and shifting the Flask app | Options considered: EC2, Elastic Beanstalk, ECS Fargate with a load balancer, ECS Express Mode, Lambda with API Gateway, the whole app in one Lambda, and EKS. App Runner is closed to new customers. I chose the serverless API to show IAM, private networking, and token-based access. Containers come in Phase 8 | If running cost or hosting the UI makes containers simpler |
+| 14 | Build the real route and tables (Phase 7) before the PDF task (Phase 8) | The PDF job needs real tables to report on | - |
