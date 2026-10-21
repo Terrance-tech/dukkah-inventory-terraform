@@ -32,3 +32,12 @@ One line per decision. Newest at the bottom.
 |---|---|---|---|
 | 13 | Re-architect as a serverless API instead of lifting and shifting the Flask app | Options considered: EC2, Elastic Beanstalk, ECS Fargate with a load balancer, ECS Express Mode, Lambda with API Gateway, the whole app in one Lambda, and EKS. App Runner is closed to new customers. I chose the serverless API to show IAM, private networking, and token-based access. Containers come in Phase 8 | If running cost or hosting the UI makes containers simpler |
 | 14 | Build the real route and tables (Phase 7) before the PDF task (Phase 8) | The PDF job needs real tables to report on | - |
+
+## Added in Phase 7
+
+| # | Decision | Why | Revisit when |
+|---|---|---|---|
+| 15 | The real route starts with one table: ingredients. Costs use exact NUMERIC(12,4), and the table is created with plain SQL | Exact decimals for money, small and clear SQL, and a thin slice that works end to end | A table needs changing (move to versioned migrations), or when recipe lines are added |
+| 16 | The migration runs through the RDS Proxy, from a function inside the VPC. Options considered: direct to the database with a password from Secrets Manager, direct with IAM login, and a bastion host with Session Manager | Simplest path: no new firewall rule, no secret permission, no extra VPC endpoint. It is also the same path the API uses. | Migrations get heavier or session-based, or when human access is built (H2: Session Manager) |
+| 17 | The migration and ingredients functions reuse the existing Lambda role | They need the same permissions today: logs, VPC access, and proxy login | A limited database user is added. Split the roles then, so migration and API differ. |
+| 18 | Functions called through the API must finish within 30 seconds. Longer work goes async or to Fargate | An HTTP API cannot wait longer than 30 seconds, and AWS lists that limit as not increasable. Lambda itself can run up to 15 minutes. | The weekly POS upload, variance, and report pipeline is built in Phase 8 |
