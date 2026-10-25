@@ -27,6 +27,46 @@ VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
 ON CONFLICT (name) DO NOTHING
 """
 
+POS_IMPORTS_SQL = """
+CREATE TABLE IF NOT EXISTS pos_imports (
+    id            INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    s3_key        TEXT NOT NULL,
+    file_sha256   CHAR(64) NOT NULL UNIQUE,
+    period_start  DATE NOT NULL,
+    period_end    DATE NOT NULL,
+    drn_first     INTEGER NOT NULL,
+    drn_last      INTEGER NOT NULL,
+    item_count    INTEGER NOT NULL,
+    grand_qty     NUMERIC(12, 3) NOT NULL,
+    grand_sales   NUMERIC(14, 2) NOT NULL,
+    status        TEXT NOT NULL DEFAULT 'imported'
+                  CHECK (status IN ('imported', 'analysed', 'reported', 'failed')),
+    error_message TEXT,
+    imported_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK (period_start <= period_end),
+    CHECK (drn_first <= drn_last),
+    EXCLUDE USING gist (daterange(period_start, period_end, '[]') WITH &&)
+)
+"""
+
+POS_SALES_SQL = """
+CREATE TABLE IF NOT EXISTS pos_sales (
+    import_id     INTEGER NOT NULL REFERENCES pos_imports (id) ON DELETE CASCADE,
+    item_no       INTEGER NOT NULL,
+    item_name     TEXT NOT NULL,
+    department_no INTEGER NOT NULL,
+    department    TEXT NOT NULL,
+    qty           NUMERIC(12, 3) NOT NULL,
+    total_sales   NUMERIC(14, 2) NOT NULL,
+    PRIMARY KEY (import_id, item_no)
+)
+"""
+
+TABLES_SQL = """
+SELECT table_name FROM information_schema.tables
+WHERE table_schema = 'public' ORDER BY table_name
+"""
+
 # Made-up rows for testing only. No real names, costs, or suppliers.
 SAMPLE_ROWS = [
     ("SAMPLE Vodka", "Spirits", "Bar", "litre", "tot", "tot", "0.4500", 3.0),
@@ -57,11 +97,15 @@ def handler(event, context):
     try:
         with conn.cursor() as cur:
             cur.execute(TABLE_SQL)
+            cur.execute(POS_IMPORTS_SQL)
+            cur.execute(POS_SALES_SQL)
             if event.get("seed"):
                 cur.executemany(INSERT_SQL, SAMPLE_ROWS)
             cur.execute("SELECT count(*) FROM ingredients")
             rows = cur.fetchone()[0]
+            cur.execute(TABLES_SQL)
+            tables = [row[0] for row in cur.fetchall()]
         conn.commit()
     finally:
         conn.close()
-    return {"table": "ingredients", "rows": rows}
+    return {"table": "ingredients", "rows": rows, "tables": tables}
