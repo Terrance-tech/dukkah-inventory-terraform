@@ -74,6 +74,23 @@ CREATE TABLE IF NOT EXISTS recipe_lines (
 
 RECIPE_INDEX_SQL = "CREATE INDEX IF NOT EXISTS recipe_lines_drink_idx ON recipe_lines (drink)"
 
+STOCK_MOVEMENTS_SQL = """
+CREATE TABLE IF NOT EXISTS stock_movements (
+    id            INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    ingredient_id INTEGER NOT NULL REFERENCES ingredients (id),
+    movement_date DATE NOT NULL,
+    movement_type TEXT NOT NULL
+                  CHECK (movement_type IN ('opening_count', 'purchase', 'manual_adjustment')),
+    qty           NUMERIC(12, 4) NOT NULL,
+    unit_cost     NUMERIC(12, 4),
+    reference     TEXT,
+    notes         TEXT,
+    location      TEXT
+)
+"""
+
+STOCK_INDEX_SQL = "CREATE INDEX IF NOT EXISTS stock_movements_ingredient_date_idx ON stock_movements (ingredient_id, movement_date)"
+
 TABLES_SQL = """
 SELECT table_name FROM information_schema.tables
 WHERE table_schema = 'public' ORDER BY table_name
@@ -113,6 +130,8 @@ def handler(event, context):
             cur.execute(POS_SALES_SQL)
             cur.execute(RECIPE_LINES_SQL)
             cur.execute(RECIPE_INDEX_SQL)
+            cur.execute(STOCK_MOVEMENTS_SQL)
+            cur.execute(STOCK_INDEX_SQL)
             if event.get("seed"):
                 cur.executemany(INSERT_SQL, SAMPLE_ROWS)
             cur.execute("SELECT count(*) FROM ingredients")
