@@ -91,6 +91,18 @@ CREATE TABLE IF NOT EXISTS stock_movements (
 
 STOCK_INDEX_SQL = "CREATE INDEX IF NOT EXISTS stock_movements_ingredient_date_idx ON stock_movements (ingredient_id, movement_date)"
 
+VOID_ENTRIES_SQL = """
+CREATE TABLE IF NOT EXISTS void_entries (
+    id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    week_date  DATE NOT NULL,
+    item_name  TEXT NOT NULL,
+    qty_voided NUMERIC(12, 3) NOT NULL CHECK (qty_voided > 0),
+    reason     TEXT
+)
+"""
+
+VOID_INDEX_SQL = "CREATE INDEX IF NOT EXISTS void_entries_week_idx ON void_entries (week_date)"
+
 TABLES_SQL = """
 SELECT table_name FROM information_schema.tables
 WHERE table_schema = 'public' ORDER BY table_name
@@ -132,6 +144,8 @@ def handler(event, context):
             cur.execute(RECIPE_INDEX_SQL)
             cur.execute(STOCK_MOVEMENTS_SQL)
             cur.execute(STOCK_INDEX_SQL)
+            cur.execute(VOID_ENTRIES_SQL)
+            cur.execute(VOID_INDEX_SQL)
             if event.get("seed"):
                 cur.executemany(INSERT_SQL, SAMPLE_ROWS)
             cur.execute("SELECT count(*) FROM ingredients")
