@@ -3,7 +3,7 @@ resource "aws_db_subnet_group" "main" {
   subnet_ids = [aws_subnet.db_a.id, aws_subnet.db_b.id]
 
   tags = {
-    Name = "dukkah-db-subnet.group"
+    Name = "dukkah-db-subnet-group"
   }
 }
 

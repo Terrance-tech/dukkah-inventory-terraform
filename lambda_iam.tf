@@ -24,7 +24,7 @@ resource "aws_iam_role" "lambda_exec" {
   })
 
   tags = {
-    tag-key = "tag-value"
+    Name = "dukkah-lambda-role"
   }
 }
 
