@@ -80,3 +80,15 @@ def count_date_from_filename(key, today=None):
     if today is not None and when > today:
         raise CountFileError([f"The date in the file name is in the future: {when}"])
     return when
+
+
+# Anything in quotes is an item name or a typed value.
+QUOTED = re.compile(r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*\"""")
+
+
+def hide_values(problems):
+    """The problems with every quoted item name or value hidden, for the logs.
+
+    The line numbers and the kind of problem stay, so the file can be fixed.
+    """
+    return [QUOTED.sub("'...'", problem) for problem in problems]
