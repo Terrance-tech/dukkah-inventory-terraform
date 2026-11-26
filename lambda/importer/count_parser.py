@@ -1,8 +1,11 @@
 import csv
 import io
+import re
+from datetime import date
 from decimal import Decimal, InvalidOperation
 
 EXPECTED_HEADER = ["item_name", "qty_on_hand"]
+FILENAME_PATTERN = re.compile(r"^(\d{4}-\d{2}-\d{2})_inhouse_count\.csv$")
 
 
 class CountFileError(ValueError):
@@ -57,3 +60,23 @@ def parse_count(text, known_items):
     if problems:
         raise CountFileError(problems)
     return counts
+
+
+def count_date_from_filename(key, today=None):
+    """The date of a count, taken from its file name.
+
+    The name must be exactly YYYY-MM-DD_inhouse_count.csv, the date must be a
+    real day, and with today given, it must not be in the future. A folder
+    prefix in front of the name (an S3 key) is ignored.
+    """
+    filename = key.rsplit("/", 1)[-1]
+    match = FILENAME_PATTERN.match(filename)
+    if not match:
+        raise CountFileError([f"The file name must look like 2026-11-18_inhouse_count.csv, not {filename!r}"])
+    try:
+        when = date.fromisoformat(match.group(1))
+    except ValueError:
+        raise CountFileError([f"The date in the file name is not a real day: {match.group(1)}"])
+    if today is not None and when > today:
+        raise CountFileError([f"The date in the file name is in the future: {when}"])
+    return when
