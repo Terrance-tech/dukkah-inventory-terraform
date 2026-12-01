@@ -39,10 +39,13 @@ resource "aws_iam_role_policy" "uploads" {
       },
       {
         # Put files into the incoming/ folder of the upload bucket, and nowhere else.
-        Sid      = "PutFilesIntoIncoming"
-        Effect   = "Allow"
-        Action   = "s3:PutObject"
-        Resource = "${aws_s3_bucket.sales_uploads.arn}/incoming/*"
+        Sid    = "PutFilesIntoUploadFolders"
+        Effect = "Allow"
+        Action = "s3:PutObject"
+        Resource = [
+          "${aws_s3_bucket.sales_uploads.arn}/incoming/*",
+          "${aws_s3_bucket.sales_uploads.arn}/counts/*",
+        ]
       },
       {
         # Create the data keys that encrypt each file, with the sales key only,
