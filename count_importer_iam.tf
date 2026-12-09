@@ -52,7 +52,7 @@ resource "aws_iam_role_policy" "count_importer" {
         Resource = "*"
       },
       {
-        # Read files from the incoming/ folder of the upload bucket, and nowhere else.
+        # Read files from the counts/ folder of the upload bucket, and nowhere else.
         Sid      = "ReadCountFiles"
         Effect   = "Allow"
         Action   = "s3:GetObject"
