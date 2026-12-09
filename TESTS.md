@@ -254,6 +254,35 @@ Last full run, 1 Nov 2026: every step passed on the first attempt. The importer 
 Proves: the whole path from sign-in to stored rows works in AWS for a fake report: the signed link, the encrypted private bucket, the S3 trigger, the importer in the private subnets reading through the gateway endpoint, and the database login through the proxy. The minimal upload role is enough (no `kms:Decrypt`). The importer recognises a repeated file, and refuses an overlapping week and a report whose totals do not add up.
 Does not prove: a real full-size report inside AWS, two uploads racing each other (tested only locally), retries when the database is down, alarms or a visible import history, replacing a week on purpose, a least-privilege database user, or any variance or PDF step.
 
+
+## Phase 8b: weekly stock count import
+
+A second function, `dukkah-count-importer`, wakes when a file named `counts/YYYY-MM-DD_inhouse_count.csv` lands in the upload bucket. The file has the header `item_name,qty_on_hand`. The importer refuses the whole file if anything is wrong, and it saves nothing in that case.
+
+Before the session (free): the count parser, filename and log-hiding checks run on the laptop, 24 tests in all. The 7 database tests skip unless `TEST_DATABASE_URL` points at a local Postgres.
+
+During the session:
+
+1. (cost) Create the tables and plant the sample items: run the migration with `{"seed": true}`. Expected: `"rows": 3`, and the `tables` list holds `stock_movements` and `void_entries`.
+
+2. (cost) Sign in as the test user: the same commands as Phase 7, step 5. Expected: a token length of about 1000.
+
+3. (cost) Ask for a count link with a date: `POST /uploads?count_date=2026-12-02`. Expected: `HTTP status: 200`, `key: counts/2026-12-02_inhouse_count.csv`, `method: PUT`, `lifetime (s): 300`.
+
+4. (cost) Upload a fake count with three SAMPLE items, then read the count importer's log. Expected: upload status `200`, then `"outcome": "imported"` with `"rows": 3`.
+
+5. (cost) Upload the same date again. Expected: `"outcome": "refused_duplicate_date"`.
+
+6. (cost) Upload a file with an item the database does not know. Expected: `"outcome": "refused_count_file"` and a problem line like `Line 3: item not found: '...'`. The item name is hidden on purpose.
+
+7. (cost) Upload a file with the wrong header. Expected: `"outcome": "refused_count_file"` and the problem `The first line must be exactly: item_name,qty_on_hand`.
+
+What the first run found: the first upload was accepted by S3, but the importer failed with AccessDenied. The IAM role already allowed `counts/*`, but the S3 gateway endpoint policy still allowed only `incoming/*`. The unit tests could not have caught this, because the block happens on the network path inside AWS. I widened the endpoint policy to both folders (commit 935bc1c), uploaded again, and the file was imported.
+
+What this proves: the whole count path works end to end with fake data, and the logs hold an outcome, a date, a row count and a file name, but never an item name or a quantity.
+
+What it does not prove: a real count file, a file near the 1 MB limit, or two uploads racing each other, all in AWS.
+
 ## When something goes wrong
 
 | Symptom | Likely layer |
