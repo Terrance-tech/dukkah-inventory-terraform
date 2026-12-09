@@ -31,16 +31,19 @@ resource "aws_vpc_endpoint" "s3" {
   route_table_ids   = [aws_route_table.app.id]
 
   # The endpoint's own policy: through this door, the VPC may only read the
-  # files in incoming/ of our one bucket. Nothing else in S3 is reachable.
+  # files in incoming/ and counts/ of our one bucket. Nothing else in S3 is reachable.
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
-        Sid       = "ReadIncomingFilesFromOurBucketOnly"
+        Sid       = "ReadUploadFoldersFromOurBucketOnly"
         Effect    = "Allow"
         Principal = "*"
         Action    = "s3:GetObject"
-        Resource  = "${aws_s3_bucket.sales_uploads.arn}/incoming/*"
+        Resource = [
+          "${aws_s3_bucket.sales_uploads.arn}/incoming/*",
+          "${aws_s3_bucket.sales_uploads.arn}/counts/*",
+        ]
       }
     ]
   })
