@@ -26,7 +26,7 @@ For Phase 8, I uploaded a **fake** POS report through a signed link. An S3 event
 
 ## Decisions I made
 
-I keep a log of each design decision (28 so far), why I made it, and when I will revisit it: [DECISIONS.md](DECISIONS.md).
+I keep a log of each design decision (34 so far), why I made it, and when I will revisit it: [DECISIONS.md](DECISIONS.md).
 
 ## Build status
 
