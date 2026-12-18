@@ -40,7 +40,7 @@ I keep a log of each design decision (28 so far), why I made it, and when I will
 | 6 | Outputs | Built |
 | 7 | Migration function, ingredients table, and GET /ingredients | Built and tested |
 | 8a | Weekly report upload and import: signed link, private encrypted bucket, importer | Built and tested |
-| 8b | Variance analysis and PDF reports on Fargate | Planned |
+| 8b | Stock count import, variance analysis and PDF reports on Fargate | In progress: count import built and tested |
 
 ## How I built it
 
