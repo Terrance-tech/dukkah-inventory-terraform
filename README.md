@@ -2,7 +2,7 @@
 
 I'm moving a restaurant inventory and stock-variance system, which I first built as a local Flask app, onto AWS. I built the cloud side with Terraform. It is single-tenant, private by default, and I tested it end to end.
 
-> **Status:** I've built and tested Phases 1 to 7, and the first half of Phase 8: the weekly report upload and import. The second half (variance analysis and PDF reports on Fargate) is planned. No real restaurant data is in this repository, and I test with fake files only.
+> **Status:** I have built and tested Phases 1 to 7, and two parts of Phase 8: the weekly sales report import and the weekly stock count import. The variance analysis and PDF reports on Fargate are planned. No real restaurant data is in this repository, and I test with fake files only.
 
 ## What I built
 
