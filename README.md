@@ -24,6 +24,8 @@ I proved the chain with two calls. A request with no token was rejected with a 4
 
 For Phase 8, I uploaded a **fake** POS report through a signed link. An S3 event woke the importer by itself, and it stored 16 items. Uploading the same file again was recognised and skipped. A report with a wrong total and a report overlapping an imported week were both refused. The report parser also has 12 unit tests that run on my laptop. [TESTS.md](TESTS.md) lists each check, and what it does and does not prove.
 
+For the weekly stock count, I uploaded fake count files with three SAMPLE items. A valid file was imported. The same date a second time was refused. A file with an item the database does not know and a file with a wrong header were both refused, and nothing was saved. The first run found a real bug: the private path to S3 allowed only the sales folder, so the count importer was denied until I widened the endpoint policy. Tests on my laptop could not have caught that. The count importer also has 24 unit tests on my laptop.
+
 ## Decisions I made
 
 I keep a log of each design decision (34 so far), why I made it, and when I will revisit it: [DECISIONS.md](DECISIONS.md).
